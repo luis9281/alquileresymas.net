@@ -36,6 +36,7 @@ type SanityProducto = {
 type SanityPost = {
   _id: string;
   titulo: string;
+  tituloSeo?: string;
   slug: { current: string };
   extracto?: string;
   imagen?: unknown;
@@ -76,6 +77,7 @@ function mapPost(p: SanityPost): Post {
   return {
     _id: p._id,
     titulo: p.titulo,
+    tituloSeo: p.tituloSeo,
     slug: p.slug.current,
     extracto: p.extracto,
     imagen: img,
@@ -176,7 +178,7 @@ export async function getPost(slug: string): Promise<Post | null> {
   try {
     const data: SanityPost | null = await sanityClient.fetch(
       `*[_type == "post" && slug.current == $slug][0]{
-        _id, titulo, slug, extracto, imagen, fecha, contenido
+        _id, titulo, tituloSeo, slug, extracto, imagen, fecha, contenido
       }`,
       { slug }
     );

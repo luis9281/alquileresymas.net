@@ -21,6 +21,14 @@ export default defineType({
   fields: [
     defineField({ name: "titulo", title: "Titulo", type: "string", validation: (r) => r.required() }),
     defineField({
+      name: "tituloSeo",
+      title: "Titulo para Google (opcional)",
+      description:
+        "Version corta del titulo para la pestaña y los resultados de Google (idealmente menos de 60 caracteres). Si se deja vacio se usa el Titulo.",
+      type: "string",
+      validation: (r) => r.max(70).warning("Google suele cortar los titulos de mas de 60-70 caracteres."),
+    }),
+    defineField({
       name: "slug",
       title: "Slug",
       type: "slug",
@@ -60,6 +68,40 @@ export default defineType({
           preview: {
             select: { title: "leyenda", media: "imagenes.0" },
             prepare: ({ title, media }) => ({ title: title || "Galeria", media }),
+          },
+        }),
+        defineArrayMember({
+          name: "tabla",
+          title: "Tabla",
+          type: "object",
+          fields: [
+            defineField({
+              name: "filas",
+              title: "Filas",
+              description: "La primera fila es el encabezado. Todas las filas deben tener la misma cantidad de celdas.",
+              type: "array",
+              of: [
+                defineArrayMember({
+                  name: "fila",
+                  title: "Fila",
+                  type: "object",
+                  fields: [defineField({ name: "celdas", title: "Celdas", type: "array", of: [{ type: "string" }] })],
+                  preview: {
+                    select: { celdas: "celdas" },
+                    prepare: ({ celdas }) => ({ title: (celdas as string[] | undefined)?.join(" | ") || "Fila vacia" }),
+                  },
+                }),
+              ],
+              validation: (r) => r.required().min(2),
+            }),
+            defineField({ name: "nota", title: "Nota debajo de la tabla", type: "string" }),
+          ],
+          preview: {
+            select: { encabezado: "filas.0.celdas", nota: "nota" },
+            prepare: ({ encabezado, nota }) => ({
+              title: `Tabla: ${(encabezado as string[] | undefined)?.join(" | ") ?? ""}`,
+              subtitle: nota,
+            }),
           },
         }),
       ],

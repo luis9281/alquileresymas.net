@@ -35,6 +35,8 @@ export type Producto = {
 export type Post = {
   _id: string;
   titulo: string;
+  /** Shorter title for Google (<title>); the page H1 keeps "titulo". */
+  tituloSeo?: string;
   slug: string;
   extracto?: string;
   imagen?: string;

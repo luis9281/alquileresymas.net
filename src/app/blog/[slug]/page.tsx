@@ -49,6 +49,38 @@ const componentes: PortableTextComponents = {
         {value.leyenda && <figcaption className="mt-2 text-center text-sm text-muted">{value.leyenda}</figcaption>}
       </figure>
     ),
+    // Simple table (sizes, prices...): first row is the header. Scrolls sideways on narrow phones.
+    tabla: ({ value }: { value: { filas?: { _key?: string; celdas?: string[] }[]; nota?: string } }) => {
+      const [encabezado, ...filas] = value.filas ?? [];
+      if (!encabezado) return null;
+      return (
+        <figure className="my-8">
+          <div className="overflow-x-auto">
+            <table className="my-0">
+              <thead>
+                <tr>
+                  {encabezado.celdas?.map((celda, i) => (
+                    <th key={i} scope="col">
+                      {celda}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {filas.map((fila, i) => (
+                  <tr key={fila._key ?? i}>
+                    {fila.celdas?.map((celda, j) => (
+                      <td key={j}>{celda}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {value.nota && <figcaption className="mt-2 text-sm text-muted">{value.nota}</figcaption>}
+        </figure>
+      );
+    },
   },
 };
 
@@ -57,7 +89,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost(slug);
   if (!post) return { title: "Blog | Alquileres Eventos & Más" };
   return {
-    title: `${post.titulo} | Blog | Alquileres Eventos & Más`,
+    title: post.tituloSeo ? `${post.tituloSeo} | ${SITE_TITLE}` : `${post.titulo} | Blog | ${SITE_TITLE}`,
     description: post.extracto,
     alternates: { canonical: `/blog/${slug}` },
     openGraph: post.imagen ? { images: [post.imagen] } : undefined,
