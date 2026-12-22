@@ -8,23 +8,30 @@ import RevealOnScroll from "@/components/RevealOnScroll";
 import MasVistos from "@/components/MasVistos";
 import { getCategorias, getProductos, getPosts } from "@/lib/sanity/queries";
 import { imagenPrincipal, seleccionVitrina } from "@/lib/producto";
-import { getMasVistos } from "@/lib/vistas";
+import { getMasVistos, getVistasTotales, ordenarPorVistas } from "@/lib/vistas";
 
 export default async function HomePage() {
-  const [categorias, productos, posts] = await Promise.all([
+  const [categorias, productos, posts, vistas] = await Promise.all([
     getCategorias(),
     getProductos(),
     getPosts(),
+    getVistasTotales(),
   ]);
 
-  const sillas = productos.filter((p) => p.categoria.slug === "sillas");
-  const mesas = productos.filter((p) => p.categoria.slug === "mesas");
+  // Sillas, mesas y mantelería: los más vistos (visitas acumuladas) salen primero en su vitrina.
+  const sillas = ordenarPorVistas(
+    productos.filter((p) => p.categoria.slug === "sillas"),
+    vistas
+  );
+  const mesas = ordenarPorVistas(
+    productos.filter((p) => p.categoria.slug === "mesas"),
+    vistas
+  );
   const cristaleria = productos.filter((p) => p.categoria.slug === "cristaleria");
-  // Mantelería: primero los manteles redondos lisos (los más alquilados), luego el resto.
-  const prioridadMantel = (titulo: string) => (/redondo.*liso/i.test(titulo) ? 0 : /coctel/i.test(titulo) ? 1 : 2);
-  const manteleria = productos
-    .filter((p) => p.categoria.slug === "manteleria")
-    .sort((a, b) => prioridadMantel(a.titulo) - prioridadMantel(b.titulo));
+  const manteleria = ordenarPorVistas(
+    productos.filter((p) => p.categoria.slug === "manteleria"),
+    vistas
+  );
 
   // Portada por categoría: la del CMS si el cliente la subió, si no la del
   // primer producto real de esa categoría (mejor que el logo genérico).
@@ -36,11 +43,6 @@ export default async function HomePage() {
   }
 
   const postsRecientes = posts.slice(0, 3);
-  // En esta vitrina van todas las sillas, pero primero Crossback y las
-  // Tiffany (más fotogénicas), y después el resto en su orden habitual.
-  const prioridadSilla = (p: (typeof sillas)[number]) =>
-    p.titulo === "Crossback" || p.titulo.toLowerCase().includes("tiffany") ? 0 : 1;
-  const sillasDestacadas = [...sillas].sort((a, b) => prioridadSilla(a) - prioridadSilla(b));
 
   // "Decoracion y Ambientacion" no se muestra en esta cuadrícula por ahora
   // (sigue existiendo en Sanity y en /catalogo, solo se oculta aquí).
@@ -55,7 +57,7 @@ export default async function HomePage() {
   const relleno = Array.from({ length: Math.max(0, ...porCategoria.map((l) => l.length)) }, (_, i) =>
     porCategoria.map((l) => l[i]).filter(Boolean)
   ).flat();
-  const masVistos = await getMasVistos(productos, [sillasDestacadas[0], ...relleno].filter(Boolean), 8);
+  const masVistos = await getMasVistos(productos, [sillas[0], ...relleno].filter(Boolean), 8);
   // Each product shows its most colorful variant as the thumbnail.
   const masVistosVistosos = masVistos.productos.map((p) => seleccionVitrina([p], 1)[0] ?? p);
 
@@ -84,7 +86,7 @@ export default async function HomePage() {
           titulo="Sillas para cada estilo de evento"
           copy={`Del clásico Tiffany dorado al minimalismo transparente del Phoenix: ${sillas.length}+ modelos para bodas, eventos corporativos y celebraciones íntimas, en la cantidad que necesites.`}
           verTodoHref="/catalogo/sillas"
-          productos={seleccionVitrina(sillasDestacadas, 12)}
+          productos={seleccionVitrina(sillas, 12)}
           total={tarjetas(sillas)}
         />
       </RevealOnScroll>

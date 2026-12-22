@@ -17,10 +17,18 @@ export type HeroSlide =
 
 export const heroSlides: HeroSlide[] = [
   {
+    type: "image",
+    src: "/eventos/evento-corporativo-2.jpg",
+    alt: "Salón de evento corporativo con mesas redondas y sillas",
+  },
+  {
+    type: "image",
+    src: "/eventos/salon-sillas-tiffany-1.jpg",
+    alt: "Salón amplio montado con mesas redondas y sillas Tiffany",
+  },
+  {
     type: "video",
-    src: "/eventos/decoracion-evento-video.mp4",
-    // Versión 1280px del primer fotograma (~90 KB): es lo primero que se pinta (LCP).
-    poster: "/eventos/decoracion-evento-poster.jpg",
+    src: "/eventos/12423709_1920_1080_25fps.mp4",
   },
   {
     type: "image",
@@ -29,16 +37,8 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     type: "video",
-    src: "/eventos/12423709_1920_1080_25fps.mp4",
-  },
-  {
-    type: "image",
-    src: "/eventos/salon-sillas-tiffany-1.jpg",
-    alt: "Salón amplio montado con mesas redondas y sillas Tiffany",
-  },
-  {
-    type: "image",
-    src: "/eventos/evento-corporativo-2.jpg",
-    alt: "Salón de evento corporativo con mesas redondas y sillas",
+    src: "/eventos/decoracion-evento-video.mp4",
+    // Versión 1280px del primer fotograma (~90 KB): se pinta mientras carga el video (y en celulares).
+    poster: "/eventos/decoracion-evento-poster.jpg",
   },
 ];

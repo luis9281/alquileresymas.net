@@ -48,6 +48,32 @@ export async function registrarVista(productoId: string): Promise<void> {
     .commit({ visibility: "async" });
 }
 
+/**
+ * All-time views per product id, summed over every week of the real ranking ("vistas-*"),
+ * also in local development so the home showcases look the same as in production.
+ * Products with no views are missing from the map.
+ */
+export async function getVistasTotales(): Promise<Map<string, number>> {
+  const docs: { conteos?: Record<string, number> }[] =
+    (await sanityClient
+      ?.fetch(`*[_type == "vistasSemana" && string::startsWith(_id, "vistas-2")]{ conteos }`)
+      .catch(() => [])) ?? [];
+  const totales = new Map<string, number>();
+  for (const d of docs) {
+    for (const [k, n] of Object.entries(d.conteos ?? {})) totales.set(k, (totales.get(k) ?? 0) + n);
+  }
+  return totales;
+}
+
+/**
+ * Same products, most viewed first (all-time). Ties and products without views keep their
+ * current order, so the result is stable between regenerations.
+ */
+export function ordenarPorVistas<T extends { _id: string }>(productos: T[], vistas: Map<string, number>): T[] {
+  const de = (p: T) => vistas.get(clave(p._id)) ?? 0;
+  return [...productos].sort((a, b) => de(b) - de(a));
+}
+
 export type MasVistos = {
   productos: Producto[];
   /** True when the list comes from real visits (at least one product), false when it's all fallback picks. */
